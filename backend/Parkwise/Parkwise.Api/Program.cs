@@ -32,6 +32,7 @@ builder.Services.AddScoped<IEmailService, MailKitEmailService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IBillingCalculatorService, BillingCalculatorService>();
 builder.Services.AddScoped<IParkingService, ParkingService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PrivilegeAuthorizationPolicyProvider>();
 builder.Services.AddSingleton<IAuthorizationHandler, PrivilegeAuthorizationHandler>();

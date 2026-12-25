@@ -132,18 +132,37 @@
 
         <div class="space-y-2">
           @for (item of settingsItems(); track item.label) {
-            <div class="flex items-center justify-between rounded-xl border border-border px-3.5 py-2.5 text-sm text-muted">
-              <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
-                  <lucide-icon [img]="item.icon" class="w-4 h-4" />
+            @if (item.route) {
+              <a
+                [routerLink]="item.route"
+                (click)="menuOpen.set(false)"
+                class="flex items-center justify-between rounded-xl border border-border hover:border-primary px-3.5 py-2.5 text-sm transition-colors"
+              >
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
+                    <lucide-icon [img]="item.icon" class="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold text-ink">{{ item.label }}</p>
+                    <p class="text-[11px] text-muted">{{ item.hint }}</p>
+                  </div>
                 </div>
-                <div>
-                  <p class="text-xs font-bold text-ink">{{ item.label }}</p>
-                  <p class="text-[11px] text-muted">{{ item.hint }}</p>
+                <lucide-icon [img]="chevronRightIcon" class="w-4 h-4 text-muted" />
+              </a>
+            } @else {
+              <div class="flex items-center justify-between rounded-xl border border-border px-3.5 py-2.5 text-sm text-muted">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-primary-soft text-primary flex items-center justify-center">
+                    <lucide-icon [img]="item.icon" class="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p class="text-xs font-bold text-ink">{{ item.label }}</p>
+                    <p class="text-[11px] text-muted">{{ item.hint }}</p>
+                  </div>
                 </div>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-bg text-muted">Next</span>
               </div>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-bg text-muted">Next</span>
-            </div>
+            }
           }
         </div>
 

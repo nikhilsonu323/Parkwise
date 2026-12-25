@@ -53,6 +53,24 @@ export const routes: Routes = [
         path: 'receipt/:id',
         loadComponent: () =>
           import('./features/parking/receipt/receipt.component').then((m) => m.ReceiptComponent)
+      },
+      {
+        path: 'billing',
+        canActivate: [privilegeGuard('billing.manage')],
+        loadComponent: () =>
+          import('./features/admin/billing-config/billing-config.component').then((m) => m.BillingConfigComponent)
+      },
+      {
+        path: 'vehicle-types',
+        canActivate: [privilegeGuard('vehicle_types.manage')],
+        loadComponent: () =>
+          import('./features/admin/vehicle-types/vehicle-types.component').then((m) => m.VehicleTypesComponent)
+      },
+      {
+        path: 'employees',
+        canActivate: [privilegeGuard('employees.manage')],
+        loadComponent: () =>
+          import('./features/admin/employees/employees.component').then((m) => m.EmployeesComponent)
       }
     ]
   },

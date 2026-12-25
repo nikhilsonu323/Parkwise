@@ -54,6 +54,9 @@ export class AppShellComponent {
     if (url.includes('/exit')) return 'Vehicle exit';
     if (url.includes('/parked')) return 'Currently parked';
     if (url.includes('/receipt')) return 'Receipt';
+    if (url.includes('/billing')) return 'Billing configuration';
+    if (url.includes('/vehicle-types')) return 'Vehicle types';
+    if (url.includes('/employees')) return 'Employees';
     return 'Dashboard';
   });
 
@@ -70,6 +73,15 @@ export class AppShellComponent {
     }
     if (this.auth.hasPrivilege('parked.view')) {
       items.push({ label: 'Currently parked', route: '/parked', icon: ListChecks });
+    }
+    if (this.auth.hasPrivilege('billing.manage')) {
+      items.push({ label: 'Billing settings', route: '/billing', icon: Settings });
+    }
+    if (this.auth.hasPrivilege('vehicle_types.manage')) {
+      items.push({ label: 'Vehicle types', route: '/vehicle-types', icon: Truck });
+    }
+    if (this.auth.hasPrivilege('employees.manage')) {
+      items.push({ label: 'Employees', route: '/employees', icon: Users });
     }
     return items;
   });
@@ -92,18 +104,18 @@ export class AppShellComponent {
   });
 
   readonly settingsItems = computed(() => {
-    const items = [];
+    const items: { label: string; hint: string; route: string | null; icon: typeof Settings }[] = [];
     if (this.auth.hasPrivilege('analytics.view')) {
-      items.push({ label: 'Revenue analytics', hint: 'Daily & monthly collections', icon: BarChart3 });
+      items.push({ label: 'Revenue analytics', hint: 'Daily & monthly collections', route: null, icon: BarChart3 });
     }
     if (this.auth.hasPrivilege('billing.manage')) {
-      items.push({ label: 'Billing configuration', hint: 'Rates, intervals & rounding', icon: Settings });
+      items.push({ label: 'Billing configuration', hint: 'Rates, intervals & rounding', route: '/billing', icon: Settings });
     }
     if (this.auth.hasPrivilege('vehicle_types.manage')) {
-      items.push({ label: 'Vehicle types & icons', hint: 'Dynamic vehicle categories', icon: Truck });
+      items.push({ label: 'Vehicle types & icons', hint: 'Dynamic vehicle categories', route: '/vehicle-types', icon: Truck });
     }
     if (this.auth.hasPrivilege('employees.manage')) {
-      items.push({ label: 'Employee management', hint: 'Staff accounts & roles', icon: Users });
+      items.push({ label: 'Employee management', hint: 'Staff accounts & roles', route: '/employees', icon: Users });
     }
     return items;
   });
