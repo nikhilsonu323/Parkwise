@@ -1,0 +1,123 @@
+<div class="max-w-5xl mx-auto space-y-5">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div>
+      <h1 class="text-2xl font-bold text-ink">Currently parked</h1>
+      <p class="text-xs sm:text-sm text-muted mt-0.5">
+        {{ sessions().length }} vehicle(s) currently on the premises
+      </p>
+    </div>
+  </div>
+
+  <!-- Search + Dynamic Vehicle Type Filter Chips -->
+  <div class="bg-surface border border-border rounded-2xl p-4 space-y-3">
+    <div class="relative">
+      <lucide-icon [img]="searchIcon" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <input
+        type="text"
+        [value]="search()"
+        (input)="onSearchChange($event)"
+        placeholder="Search vehicle or receipt number"
+        class="w-full h-11 rounded-xl bg-bg border border-border pl-10 pr-4 text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:border-primary"
+      />
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        (click)="selectType(null)"
+        [class]="
+          selectedTypeId() === null
+            ? 'px-3.5 py-1.5 rounded-full bg-primary text-white text-xs font-semibold cursor-pointer'
+            : 'px-3.5 py-1.5 rounded-full bg-bg border border-border text-muted hover:text-ink text-xs font-semibold cursor-pointer'
+        "
+      >
+        All
+      </button>
+      @for (vt of vehicleTypes(); track vt.id) {
+        <button
+          type="button"
+          (click)="selectType(vt.id)"
+          [class]="
+            selectedTypeId() === vt.id
+              ? 'px-3.5 py-1.5 rounded-full bg-primary text-white text-xs font-semibold cursor-pointer'
+              : 'px-3.5 py-1.5 rounded-full bg-bg border border-border text-muted hover:text-ink text-xs font-semibold cursor-pointer'
+          "
+        >
+          {{ vt.name }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="bg-surface border border-border rounded-2xl p-8 text-center text-sm text-muted">
+      Loading parked vehicles...
+    </div>
+  } @else if (sessions().length === 0) {
+    <div class="bg-surface border border-border rounded-2xl p-8 text-center text-sm text-muted">
+      No active parked vehicles match your filter.
+    </div>
+  } @else {
+    <!-- Mobile Cards -->
+    <div class="lg:hidden space-y-3">
+      @for (s of sessions(); track s.id) {
+        <div class="bg-surface border border-border rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+              <app-vehicle-icon [iconKey]="s.vehicleTypeIconKey" cssClass="w-5 h-5" />
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-ink truncate">{{ s.registrationNumber }}</p>
+              <p class="text-xs text-muted truncate">{{ s.vehicleTypeName }} · {{ s.receiptNumber }}</p>
+              <p class="text-[11px] text-muted mt-0.5">Entered {{ s.entryTime | date:'short' }}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="goToExit(s)"
+            class="h-9 px-3 rounded-xl bg-primary-soft text-primary text-xs font-bold shrink-0 cursor-pointer"
+          >
+            Exit →
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="hidden lg:block bg-surface border border-border rounded-2xl overflow-hidden">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-bg border-b border-border text-[11px] font-bold text-muted uppercase tracking-wider">
+            <th class="py-3.5 px-5">Vehicle</th>
+            <th class="py-3.5 px-4">Type</th>
+            <th class="py-3.5 px-4">Receipt No.</th>
+            <th class="py-3.5 px-4">Entry Time</th>
+            <th class="py-3.5 px-4">Registered By</th>
+            <th class="py-3.5 px-5 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border text-sm">
+          @for (s of sessions(); track s.id) {
+            <tr class="hover:bg-bg/50">
+              <td class="py-3.5 px-5 font-bold text-ink">{{ s.registrationNumber }}</td>
+              <td class="py-3.5 px-4 text-muted">{{ s.vehicleTypeName }}</td>
+              <td class="py-3.5 px-4 font-semibold text-ink">{{ s.receiptNumber }}</td>
+              <td class="py-3.5 px-4 text-muted">{{ s.entryTime | date:'medium' }}</td>
+              <td class="py-3.5 px-4 text-muted">{{ s.enteredByName }}</td>
+              <td class="py-3.5 px-5 text-right">
+                <button
+                  type="button"
+                  (click)="goToExit(s)"
+                  class="px-3 py-1.5 rounded-lg bg-primary-soft text-primary text-xs font-semibold hover:bg-primary hover:text-white transition-colors cursor-pointer"
+                >
+                  Process exit
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

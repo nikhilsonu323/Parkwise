@@ -1,0 +1,126 @@
+<div class="max-w-xl mx-auto space-y-5">
+  <div>
+    <h1 class="text-2xl font-bold text-ink">Vehicle entry</h1>
+    <p class="text-xs sm:text-sm text-muted mt-0.5">Register a vehicle arriving at the parking premises</p>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="rounded-xl bg-error-soft border border-error/25 px-4 py-3 text-xs sm:text-sm text-error font-medium">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="bg-surface border border-border rounded-2xl p-5 sm:p-6 space-y-5">
+    <!-- Receipt Number Preview -->
+    <div class="flex items-center justify-between pb-4 border-b border-border">
+      <div>
+        <p class="text-[10px] font-bold text-muted uppercase tracking-wider">Receipt number</p>
+        <p class="text-base font-bold text-ink mt-0.5">Generated on save</p>
+      </div>
+      <span class="px-3 py-1 rounded-full bg-primary-soft text-primary text-[11px] font-bold">
+        AUTO-GENERATED
+      </span>
+    </div>
+
+    <!-- Registration Number -->
+    <div>
+      <label for="regNo" class="block text-xs font-semibold text-ink mb-1.5">
+        Vehicle registration number
+      </label>
+      <input
+        id="regNo"
+        type="text"
+        formControlName="registrationNumber"
+        placeholder="TS 08 AB 1234"
+        class="w-full h-12 rounded-xl bg-bg border border-border px-3.5 text-sm font-semibold uppercase tracking-wide text-ink placeholder:text-muted/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+      />
+    </div>
+
+    <!-- Dynamic Vehicle Types with Icons -->
+    <div>
+      <p class="block text-xs font-semibold text-ink mb-2">Vehicle type</p>
+      @if (vehicleTypes().length === 0) {
+        <p class="text-xs text-muted">Loading vehicle types...</p>
+      } @else {
+        <div class="grid grid-cols-3 gap-2.5">
+          @for (vt of vehicleTypes(); track vt.id) {
+            <button
+              type="button"
+              (click)="selectVehicleType(vt.id)"
+              [class]="
+                form.controls.vehicleTypeId.value === vt.id
+                  ? 'h-12 rounded-xl border border-primary bg-primary-soft text-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer'
+                  : 'h-12 rounded-xl border border-border bg-surface text-muted hover:text-ink font-medium text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer'
+              "
+            >
+              <app-vehicle-icon [iconKey]="vt.iconKey" cssClass="w-4 h-4 shrink-0" />
+              <span class="truncate">{{ vt.name }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Entry Date & Time -->
+    <div>
+      <p class="block text-xs font-semibold text-ink mb-1.5">Entry date &amp; time</p>
+      <div class="h-11 rounded-xl bg-bg border border-border px-3.5 flex items-center text-xs sm:text-sm text-muted">
+        Recorded automatically on submit (Current time)
+      </div>
+    </div>
+
+    <!-- Remarks -->
+    <div>
+      <label for="remarks" class="block text-xs font-semibold text-ink mb-1.5">Remarks (optional)</label>
+      <textarea
+        id="remarks"
+        rows="2"
+        formControlName="remarks"
+        placeholder="Add any notes..."
+        class="w-full rounded-xl bg-bg border border-border p-3 text-sm text-ink placeholder:text-muted/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15"
+      ></textarea>
+    </div>
+
+    <button
+      type="submit"
+      [disabled]="submitting()"
+      class="w-full h-12 rounded-xl bg-primary hover:bg-primary-dark disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
+    >
+      <span>{{ submitting() ? 'Registering...' : 'Register vehicle entry' }}</span>
+      <lucide-icon [img]="arrowRightIcon" class="w-4 h-4" />
+    </button>
+  </form>
+
+  <!-- Edge Case Modal: Duplicate Active Vehicle -->
+  @if (duplicateSession(); as dup) {
+    <div class="fixed inset-0 bg-ink/50 z-50 flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-surface border border-border rounded-2xl p-6 text-center shadow-lg">
+        <div class="w-12 h-12 rounded-full bg-warning-soft text-warning font-bold text-xl flex items-center justify-center mx-auto">
+          !
+        </div>
+        <h2 class="text-lg font-bold text-ink mt-3">Vehicle already parked</h2>
+        <p class="text-xs sm:text-sm text-muted mt-1.5 leading-relaxed">
+          <span class="font-semibold text-ink">{{ dup.registrationNumber }}</span> already has an active session
+          (<span class="font-semibold text-ink">{{ dup.receiptNumber }}</span>). Open the existing session or cancel this entry.
+        </p>
+
+        <div class="mt-5 space-y-2.5">
+          <button
+            type="button"
+            (click)="openActiveForExit(dup)"
+            class="w-full h-11 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold cursor-pointer"
+          >
+            Process exit for active session
+          </button>
+          <button
+            type="button"
+            (click)="duplicateSession.set(null)"
+            class="w-full h-11 rounded-xl border border-border bg-surface text-ink text-xs sm:text-sm font-semibold cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

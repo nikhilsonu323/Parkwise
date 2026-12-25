@@ -1,0 +1,116 @@
+<div class="max-w-6xl mx-auto space-y-6">
+  <!-- Greeting / Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-ink">Dashboard</h1>
+      <p class="text-xs sm:text-sm text-muted mt-0.5">Here's your parking activity today</p>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      @if (auth.hasPrivilege('entry.create')) {
+        <a
+          routerLink="/entry"
+          class="h-10 px-4 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"
+        >
+          <lucide-icon [img]="plusIcon" class="w-4 h-4" />
+          <span>Vehicle entry</span>
+        </a>
+      }
+      @if (auth.hasPrivilege('exit.process')) {
+        <a
+          routerLink="/exit"
+          class="h-10 px-4 rounded-xl bg-surface border border-border hover:border-primary text-ink text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"
+        >
+          <lucide-icon [img]="exitIcon" class="w-4 h-4" />
+          <span>Vehicle exit</span>
+        </a>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="bg-surface border border-border rounded-2xl p-8 text-center text-sm text-muted">
+      Loading dashboard...
+    </div>
+  } @else if (summary(); as data) {
+    <!-- Top KPI Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+      <!-- Today's Collection Highlight -->
+      <div class="lg:col-span-1 bg-surface border border-border rounded-2xl p-5 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold text-muted uppercase tracking-wider">Today's collection</p>
+          <p class="text-2xl sm:text-3xl font-bold text-ink mt-1.5">₹ {{ data.todayCollection | number:'1.0-0' }}</p>
+          <p class="text-xs text-success font-medium mt-1">Cash + UPI collected</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-primary-soft text-primary font-bold text-lg flex items-center justify-center">
+          ₹
+        </div>
+      </div>
+
+      <!-- 3 Operational KPIs -->
+      <a
+        routerLink="/parked"
+        class="bg-surface border border-border hover:border-primary rounded-2xl p-5 transition-colors"
+      >
+        <p class="text-xs font-medium text-muted">Currently parked</p>
+        <p class="text-2xl sm:text-3xl font-bold text-ink mt-1.5">{{ data.currentlyParkedCount }}</p>
+        <p class="text-xs text-primary font-medium mt-1">Active vehicles →</p>
+      </a>
+
+      <div class="bg-surface border border-border rounded-2xl p-5">
+        <p class="text-xs font-medium text-muted">Vehicles today</p>
+        <p class="text-2xl sm:text-3xl font-bold text-ink mt-1.5">{{ data.vehiclesTodayCount }}</p>
+        <p class="text-xs text-muted mt-1">Entries recorded</p>
+      </div>
+
+      <div class="bg-surface border border-border rounded-2xl p-5">
+        <p class="text-xs font-medium text-muted">Exited today</p>
+        <p class="text-2xl sm:text-3xl font-bold text-ink mt-1.5">{{ data.exitedTodayCount }}</p>
+        <p class="text-xs text-muted mt-1">Completed sessions</p>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <section class="bg-surface border border-border rounded-2xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-base font-bold text-ink">Recent activity</h2>
+        <a routerLink="/parked" class="text-xs font-semibold text-primary hover:underline">
+          View currently parked
+        </a>
+      </div>
+
+      @if (data.recentActivity.length === 0) {
+        <p class="text-sm text-muted py-6 text-center">No parking sessions recorded yet today.</p>
+      } @else {
+        <div class="divide-y divide-border">
+          @for (item of data.recentActivity; track item.id) {
+            <div class="py-3.5 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                  <app-vehicle-icon [iconKey]="item.vehicleTypeIconKey" cssClass="w-5 h-5" />
+                </div>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-ink truncate">{{ item.registrationNumber }}</p>
+                  <p class="text-xs text-muted truncate">
+                    {{ item.vehicleTypeName }} · {{ item.receiptNumber }} · {{ item.entryTime | date:'shortTime' }}
+                  </p>
+                </div>
+              </div>
+
+              <div class="text-right shrink-0">
+                @if (item.status === 1) {
+                  <span class="inline-block px-2.5 py-1 rounded-full bg-primary-soft text-primary text-[11px] font-semibold">
+                    Parked
+                  </span>
+                } @else {
+                  <p class="text-sm font-bold text-ink">₹{{ item.finalAmount | number:'1.0-0' }}</p>
+                  <p class="text-[11px] text-success font-semibold">Completed</p>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

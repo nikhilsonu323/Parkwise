@@ -1,0 +1,100 @@
+<div class="max-w-md mx-auto space-y-5">
+  <div>
+    <h1 class="text-2xl font-bold text-ink">
+      {{ session()?.status === 1 ? 'Entry slip' : 'Digital receipt' }}
+    </h1>
+    <p class="text-xs sm:text-sm text-muted mt-0.5">
+      {{ session()?.status === 1 ? 'Driver copy · Present at exit' : 'Parking payment completed' }}
+    </p>
+  </div>
+
+  @if (loading()) {
+    <div class="bg-surface border border-border rounded-2xl p-8 text-center text-sm text-muted">
+      Loading receipt...
+    </div>
+  } @else if (session(); as s) {
+    <section class="bg-surface border border-border rounded-2xl p-6 space-y-4 print:shadow-none">
+      <div class="text-center pb-4 border-b border-border">
+        <p class="text-sm font-bold text-ink tracking-wide">PARKWISE PARKING</p>
+        <p class="text-xs text-muted mt-0.5">
+          {{ s.status === 1 ? 'Entry slip · Driver copy' : 'Payment receipt · Customer copy' }}
+        </p>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <p class="text-[10px] font-bold text-muted uppercase">Receipt / Session No.</p>
+          <p class="font-bold text-ink text-base mt-0.5">{{ s.receiptNumber }}</p>
+        </div>
+
+        <div>
+          <p class="text-[10px] font-bold text-muted uppercase">Vehicle</p>
+          <p class="font-bold text-ink mt-0.5">{{ s.registrationNumber }} · {{ s.vehicleTypeName }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <p class="text-[10px] font-bold text-muted uppercase">Entry</p>
+            <p class="font-medium text-ink mt-0.5">{{ s.entryTime | date:'medium' }}</p>
+          </div>
+          @if (s.exitTime) {
+            <div>
+              <p class="text-[10px] font-bold text-muted uppercase">Exit</p>
+              <p class="font-medium text-ink mt-0.5">{{ s.exitTime | date:'medium' }}</p>
+            </div>
+          }
+        </div>
+
+        @if (s.status === 1) {
+          <div>
+            <p class="text-[10px] font-bold text-muted uppercase">Registered by</p>
+            <p class="font-medium text-ink mt-0.5">{{ s.enteredByName }}</p>
+          </div>
+        } @else {
+          <div class="pt-3 border-t border-border space-y-2">
+            <div class="flex justify-between">
+              <span class="text-muted">Duration</span>
+              <span class="font-semibold text-ink">{{ formatDuration(s.calculatedDurationMinutes ?? 0) }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted">Calculated charges</span>
+              <span class="font-medium text-ink">₹{{ s.calculatedAmount | number:'1.0-0' }}</span>
+            </div>
+            @if (s.isOverridden) {
+              <div class="flex justify-between text-warning">
+                <span>Override reason</span>
+                <span class="font-medium">{{ s.overrideReason }}</span>
+              </div>
+            }
+            <div class="flex justify-between">
+              <span class="text-muted">Payment method</span>
+              <span class="font-semibold text-ink">{{ s.paymentMethod === 2 ? 'PhonePe UPI' : 'Cash' }}</span>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t border-border">
+              <span class="text-xs font-bold text-muted uppercase">Total paid</span>
+              <span class="text-xl font-bold text-success">₹{{ s.finalAmount | number:'1.0-0' }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="space-y-2.5 print:hidden">
+      <button
+        type="button"
+        (click)="print()"
+        class="w-full h-12 rounded-xl bg-primary hover:bg-primary-dark text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
+      >
+        <lucide-icon [img]="printerIcon" class="w-4 h-4" />
+        <span>{{ s.status === 1 ? 'Print entry slip' : 'Print receipt' }}</span>
+      </button>
+
+      <a
+        [routerLink]="s.status === 1 ? '/entry' : '/dashboard'"
+        class="w-full h-11 rounded-xl border border-border bg-surface text-ink font-semibold text-sm flex items-center justify-center"
+      >
+        {{ s.status === 1 ? 'Register another vehicle' : 'Back to dashboard' }}
+      </a>
+    </div>
+  }
+</div>

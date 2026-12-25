@@ -81,6 +81,15 @@ public class VehicleTypeRepository(ParkwiseDbContext db) : Repository<VehicleTyp
 
 public class ParkingSessionRepository(ParkwiseDbContext db) : Repository<ParkingSession>(db), IParkingSessionRepository
 {
+    public async Task<ParkingSession?> GetByIdWithDetailsAsync(Guid id, CancellationToken ct = default)
+        => await Db.ParkingSessions
+            .Include(s => s.Vehicle)
+            .Include(s => s.VehicleType)
+            .Include(s => s.EntryEmployee)
+            .Include(s => s.ExitEmployee)
+            .Include(s => s.Payment)
+            .FirstOrDefaultAsync(s => s.Id == id, ct);
+
     public async Task<ParkingSession?> GetActiveByVehicleNumberAsync(string registrationNumber, CancellationToken ct = default)
     {
         var reg = registrationNumber.Trim().ToUpperInvariant();
@@ -154,6 +163,31 @@ public class ParkingSessionRepository(ParkwiseDbContext db) : Repository<Parking
 
         return await query.OrderByDescending(s => s.ExitTime).ToListAsync(ct);
     }
+
+    public async Task<IReadOnlyList<ParkingSession>> GetRecentActivityAsync(int count, CancellationToken ct = default)
+        => await Db.ParkingSessions
+            .AsNoTracking()
+            .Include(s => s.Vehicle)
+            .Include(s => s.VehicleType)
+            .Include(s => s.EntryEmployee)
+            .Include(s => s.ExitEmployee)
+            .Include(s => s.Payment)
+            .OrderByDescending(s => s.ExitTime ?? s.EntryTime)
+            .Take(count)
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ParkingSession>> GetEnteredSinceAsync(DateTimeOffset sinceUtc, CancellationToken ct = default)
+        => await Db.ParkingSessions
+            .AsNoTracking()
+            .Where(s => s.EntryTime >= sinceUtc)
+            .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<ParkingSession>> GetCompletedSinceAsync(DateTimeOffset sinceUtc, CancellationToken ct = default)
+        => await Db.ParkingSessions
+            .AsNoTracking()
+            .Include(s => s.Payment)
+            .Where(s => s.Status == ParkingSessionStatus.Completed && s.ExitTime >= sinceUtc)
+            .ToListAsync(ct);
 
     public async Task<string> GenerateNextReceiptNumberAsync(int year, CancellationToken ct = default)
     {

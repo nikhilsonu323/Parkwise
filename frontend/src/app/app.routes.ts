@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, mustChangePasswordGuard } from './core/guards/auth.guard';
+import { authGuard, guestGuard, mustChangePasswordGuard, privilegeGuard } from './core/guards/auth.guard';
+import { AppShellComponent } from './core/layout/app-shell.component';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'login' },
@@ -19,10 +20,41 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/set-password/set-password.component').then((m) => m.SetPasswordComponent)
   },
   {
-    path: 'dashboard',
+    path: '',
+    component: AppShellComponent,
     canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/dashboard/dashboard-placeholder.component').then((m) => m.DashboardPlaceholderComponent)
+    children: [
+      {
+        path: 'dashboard',
+        canActivate: [privilegeGuard('dashboard.view')],
+        loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent)
+      },
+      {
+        path: 'entry',
+        canActivate: [privilegeGuard('entry.create')],
+        loadComponent: () =>
+          import('./features/parking/vehicle-entry/vehicle-entry.component').then((m) => m.VehicleEntryComponent)
+      },
+      {
+        path: 'parked',
+        canActivate: [privilegeGuard('parked.view')],
+        loadComponent: () =>
+          import('./features/parking/currently-parked/currently-parked.component').then(
+            (m) => m.CurrentlyParkedComponent
+          )
+      },
+      {
+        path: 'exit',
+        canActivate: [privilegeGuard('exit.process')],
+        loadComponent: () =>
+          import('./features/parking/vehicle-exit/vehicle-exit.component').then((m) => m.VehicleExitComponent)
+      },
+      {
+        path: 'receipt/:id',
+        loadComponent: () =>
+          import('./features/parking/receipt/receipt.component').then((m) => m.ReceiptComponent)
+      }
+    ]
   },
   { path: '**', redirectTo: 'login' }
 ];

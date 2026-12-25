@@ -1,7 +1,9 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Parkwise.Api.Authorization;
 using Parkwise.Api.Data;
 using Parkwise.Api.Options;
 using Parkwise.Api.Repositories.Implementations;
@@ -28,6 +30,11 @@ builder.Services.AddScoped<IBillingConfigurationRepository, BillingConfiguration
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IEmailService, MailKitEmailService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IBillingCalculatorService, BillingCalculatorService>();
+builder.Services.AddScoped<IParkingService, ParkingService>();
+
+builder.Services.AddSingleton<IAuthorizationPolicyProvider, PrivilegeAuthorizationPolicyProvider>();
+builder.Services.AddSingleton<IAuthorizationHandler, PrivilegeAuthorizationHandler>();
 
 var jwtSection = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSection.Key));

@@ -25,10 +25,14 @@ public interface IVehicleTypeRepository : IRepository<VehicleType>
 
 public interface IParkingSessionRepository : IRepository<ParkingSession>
 {
+    Task<ParkingSession?> GetByIdWithDetailsAsync(Guid id, CancellationToken ct = default);
     Task<ParkingSession?> GetActiveByVehicleNumberAsync(string registrationNumber, CancellationToken ct = default);
     Task<ParkingSession?> GetByReceiptNumberAsync(string receiptNumber, CancellationToken ct = default);
     Task<IReadOnlyList<ParkingSession>> GetActiveSessionsAsync(string? search, Guid? vehicleTypeId, CancellationToken ct = default);
     Task<IReadOnlyList<ParkingSession>> GetHistoryAsync(DateTimeOffset? from, DateTimeOffset? to, Guid? vehicleTypeId, string? search, CancellationToken ct = default);
+    Task<IReadOnlyList<ParkingSession>> GetRecentActivityAsync(int count, CancellationToken ct = default);
+    Task<IReadOnlyList<ParkingSession>> GetEnteredSinceAsync(DateTimeOffset sinceUtc, CancellationToken ct = default);
+    Task<IReadOnlyList<ParkingSession>> GetCompletedSinceAsync(DateTimeOffset sinceUtc, CancellationToken ct = default);
     Task<string> GenerateNextReceiptNumberAsync(int year, CancellationToken ct = default);
 }
 
