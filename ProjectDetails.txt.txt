@@ -1,0 +1,521 @@
+# Parking Management System
+## Business Context, Use Cases, Functional Requirements & Technical Implementation
+
+**Project:** Parking Management System  
+**Project type:** Real-world business digitization  
+**Status:** Initial UI design completed; migration to Penpot in progress
+
+---
+
+# 1. Business Background
+
+This project is being developed to support a parking business operated by our friends.
+
+The business currently provides parking facilities primarily for **buses and lorries**. Vehicles enter the parking premises, remain parked for a certain duration, and pay the applicable parking charges when leaving.
+
+The current process is largely manual, involving handwritten records and physical receipts.
+
+The objective is to digitize this existing workflow through a simple, mobile-first application that can be operated by the parking owner and employees.
+
+The application should reduce manual paperwork, improve record accuracy, simplify vehicle tracking, and provide reliable historical collection records.
+
+# 2. Existing Business Workflow
+
+## 2.1 Current Process
+
+Currently, the parking operation follows this process:
+
+1. A bus or lorry arrives at the parking premises.
+2. A parking employee records the vehicle registration number and entry time manually.
+3. The employee prepares a physical parking slip with two copies.
+4. One copy is handed to the driver, while the other copy is retained by the parking business.
+5. When the vehicle leaves, the driver presents the parking slip.
+6. The employee identifies the vehicle's parking duration and calculates the applicable amount.
+7. The driver makes the payment.
+8. The vehicle leaves the parking premises.
+
+## 2.2 Current Receipt System
+
+The existing process uses handwritten slips with two copies.
+
+These slips serve two purposes:
+
+- The driver retains a copy as proof of parking.
+- The parking business retains the other copy for its records.
+
+The new system should preserve the concept of physical receipts while generating them digitally.
+
+# 3. Problems with the Existing Process
+
+The main reason for implementing this application is to address the operational difficulties in the existing manual process.
+
+### 3.1 Manual Record Maintenance
+
+Vehicle registration numbers and entry times are handwritten.
+
+This creates the possibility of:
+- Incorrect or unreadable vehicle numbers.
+- Incorrect entry times.
+- Missing or damaged slips.
+- Difficulty locating old records.
+
+### 3.2 Historical Collection Tracking
+
+One of the major challenges is tracking historical parking collections.
+
+Since the records are maintained through physical slips, it is difficult to:
+- Identify the total collection for a particular day.
+- Retrieve historical parking transactions.
+- Calculate revenue over a selected period.
+- Verify previously collected amounts.
+- Compare collections across different periods.
+
+### 3.3 Manual Billing Calculation
+
+Employees need to calculate the parking duration and applicable charges manually.
+
+This can result in:
+- Calculation mistakes.
+- Inconsistent billing.
+- Difficulty handling different vehicle categories.
+- Difficulty applying special rates or rounding rules.
+
+### 3.4 Physical Receipt Dependency
+
+The business depends on handwritten receipts for record maintenance and payment claims by the owners.
+
+Retrieving and verifying these records later can be difficult.
+
+# 4. Objective of the New Application
+
+The application should digitize the existing parking workflow without making the process unnecessarily complicated for employees.
+
+The primary objectives are:
+
+1. Digitally record vehicle entry information.
+2. Generate printable parking receipts.
+3. Track vehicles currently parked on the premises.
+4. Retrieve parking records when vehicles exit.
+5. Calculate parking charges automatically.
+6. Record payments at the time of vehicle exit.
+7. Maintain historical parking and payment records.
+8. Generate daily and historical collection reports.
+9. Allow owners to monitor parking operations and revenue.
+10. Support configurable billing rules and authorized manual overrides.
+
+The application should be designed around the existing business process rather than introducing unnecessary operational changes.
+
+# 5. Intended Users
+
+The application will primarily be used by the parking business owner and employees.
+
+**Important:** Drivers and customers will not use the application directly.
+
+| User | Responsibilities |
+|---|---|
+| Owner / Admin | Monitor business operations, revenue, employees, billing configuration and historical reports |
+| Parking Employee / Operator | Register vehicle entry, print parking slips, process vehicle exits and record payments |
+
+The system should provide role-based access so that employees can perform their operational tasks while administrative functions remain restricted to authorized users.
+
+# 6. Real-World Use Cases
+
+## 6.1 Vehicle Entry
+
+**Scenario:** A bus or lorry arrives at the parking premises.
+
+Expected workflow:
+
+1. Employee opens the application.
+2. Selects Vehicle Entry.
+3. Enters the vehicle registration number.
+4. Selects the vehicle type.
+5. System records the entry date and time.
+6. System generates a unique parking receipt/session number.
+7. Employee prints the parking slip.
+8. Driver receives the physical receipt.
+
+The system should retain the parking session as active until the vehicle exits.
+
+### Required Information
+
+- Vehicle registration number.
+- Vehicle type.
+- Entry date and time.
+- Parking session number.
+- Employee who registered the entry.
+
+## 6.2 Currently Parked Vehicles
+
+**Scenario:** The owner or employee wants to know which vehicles are currently inside the parking premises.
+
+The application should display all active parking sessions.
+
+Information should include:
+- Vehicle registration number.
+- Vehicle type.
+- Entry date and time.
+- Current parking duration.
+- Parking receipt/session number.
+- Entry employee.
+
+The employee should be able to locate a vehicle using its registration number or receipt number.
+
+## 6.3 Vehicle Exit
+
+**Scenario:** A driver arrives to collect the vehicle and presents the physical parking slip.
+
+Expected workflow:
+
+1. Employee opens the Vehicle Exit section.
+2. Searches using the receipt number or vehicle registration number.
+3. System retrieves the active parking session.
+4. System displays the entry details.
+5. Employee records or confirms the exit time.
+6. System calculates the parking duration.
+7. System calculates the applicable parking charge.
+8. Employee collects payment.
+9. Employee records the payment method and amount.
+10. System completes the parking session.
+11. Employee prints the exit/payment receipt if required.
+
+The system must prevent the same parking session from being closed more than once.
+
+## 6.4 Payment Collection
+
+Payment is collected only when the vehicle exits.
+
+The business currently accepts:
+
+- Cash.
+- Online payment through the business's PhonePe Business UPI QR code.
+
+The system should allow the employee to record which payment method was used.
+
+**Payment integration is not required in the initial version.**
+
+The application will not directly initiate, verify, or process UPI transactions. Employees will collect payment through the existing methods and record the payment details in the system.
+
+## 6.5 Historical Records and Collection Reports
+
+**Scenario:** The owner wants to know how much money was collected on a particular day or during a selected period.
+
+The application should provide:
+
+- Total collection for a selected date.
+- Total collection for a date range.
+- Number of vehicles parked.
+- Number of completed parking sessions.
+- Cash collection.
+- UPI collection.
+- Vehicle-wise parking history.
+- Individual transaction details.
+
+This is one of the most important business requirements because the current manual process makes historical collection tracking difficult.
+
+# 7. Billing and Pricing Requirements
+
+The business currently charges mostly ₹100 per day, but the system should not hardcode this amount.
+
+Billing must be configurable to accommodate different vehicle categories and business requirements.
+
+## 7.1 Default Daily Rate
+
+The owner should be able to configure a global default daily parking rate.
+
+Initial reference rate:
+
+**₹100 per day**
+
+This should be treated as a configurable starting rate, not a fixed application constant.
+
+## 7.2 Dynamic Vehicle Types & Specific Rates
+
+The system should support **dynamic vehicle types** (initially seeded with **Bus**, **Lorry**, and **Other**) managed by users with the `vehicle_types.manage` privilege.
+
+- Each vehicle type has a **name**, **active status**, **sort order**, and an **icon key** selected from a curated open-source icon set (**Google Material Symbols / Lucide**, e.g., `directions_bus`, `local_shipping`, `airport_shuttle`, `agriculture`, `directions_car`).
+- Vehicle type icons are displayed on the **Vehicle Type selector during Vehicle Entry** (before the label) and in the **Vehicle Types & Icon Picker** management screen, and omitted in compact tables/lists/receipts where space is tight.
+- A vehicle-specific rate in `BillingConfigurations` overrides the global default rate when configured for that `VehicleTypeId`.
+
+## 7.3 Billing Duration and Rounding
+
+The billing engine should support configurable calculation rules:
+
+- Per-day billing.
+- Half-day billing.
+- Custom hourly billing.
+- Configurable rounding of parking duration.
+
+The owner should be able to define how partial durations are charged.
+
+The final calculation rules should be configurable rather than embedded in application code.
+
+## 7.4 Manual Billing Override
+
+Sometimes employees may need to adjust the calculated duration or final parking amount.
+
+The system should support authorized manual overrides.
+
+When an override occurs, the system must maintain:
+- Original calculated duration.
+- Original calculated amount.
+- Final overridden duration or amount.
+- Reason for override.
+- Employee who performed the override.
+- Date and time of the change.
+
+This is necessary for transparency and future verification.
+
+# 8. Special Monthly Parking Arrangements
+
+The business also has separate monthly parking arrangements, such as deals involving school buses.
+
+These arrangements are not currently managed as individual vehicle-level parking sessions.
+
+**Scope decision:** Monthly school-bus deals are excluded from the initial version.
+
+The initial implementation will focus on regular vehicle parking, entry, exit, payment collection and historical records.
+
+A possible future requirement is monthly rental arrangements for businesses such as rice mills.
+
+This should be considered a future enhancement rather than part of the current implementation.
+
+# 9. Receipt Requirements
+
+Physical receipts are important to the business.
+
+The application should continue supporting physical receipts rather than replacing them entirely with digital-only records.
+
+## 9.1 Entry Receipt
+
+The entry receipt should contain:
+
+- Business name.
+- Receipt/session number.
+- Vehicle registration number.
+- Vehicle type.
+- Entry date and time.
+- Applicable parking information.
+
+## 9.2 Exit / Payment Receipt
+
+The exit receipt should contain:
+
+- Receipt/session number.
+- Vehicle registration number.
+- Entry date and time.
+- Exit date and time.
+- Total parking duration.
+- Calculated parking amount.
+- Final amount collected.
+- Payment method.
+- Receipt generation date and time.
+
+The receipt should be printable using a suitable physical printer.
+
+The format should be simple and compact to avoid unnecessary printing costs.
+
+# 10. Application Design Requirements
+
+The application should be mobile-first because employees will primarily operate it using mobile devices at the parking premises.
+
+A responsive desktop interface should also be available for owners and administrative work.
+
+## 10.1 Mobile Application
+
+The initial design contains:
+
+1. Dashboard.
+2. Vehicle Entry.
+3. Vehicle Exit & Payment.
+4. Currently Parked.
+5. Parking History.
+6. Billing Configuration.
+7. Revenue Analytics.
+8. Digital Receipt.
+
+Additional screens required:
+
+9. Employee Management.
+10. Add Employee.
+11. Employee Details / Edit Employee.
+12. Entry Receipt / Slip Preview.
+13. Login.
+14. Set / Reset Password.
+15. Vehicle Types & Icon Picker.
+
+## 10.2 Desktop Application
+
+The initial design contains:
+
+1. Desktop Dashboard.
+2. Reports & Analytics.
+3. Billing Configuration.
+
+Additional screens required:
+
+4. Employee Management.
+5. Add Employee / Edit Employee.
+6. Desktop Login & Password Setup.
+7. Desktop Vehicle Types & Icon Picker.
+
+The desktop interface should provide data tables, filtering, administrative controls and reporting.
+
+# 11. Employee Management, Privileges & Authentication
+
+Employee management is required because the owner and employees will be the application's primary users.
+
+The system should support:
+
+- Adding employees.
+- Editing employee information.
+- Assigning roles built from granular **privilege keys** (string tokens per major section, e.g., `dashboard.view`, `entry.create`, `exit.process`, `parked.view`, `history.view`, `analytics.view`, `billing.manage`, `billing.override`, `employees.manage`, `roles.manage`) so custom roles can be created and assigned flexibly.
+- Activating or deactivating employee accounts.
+- Controlling access to administrative and operational functions via privilege checks rather than hardcoded role names.
+
+Initial seeded roles (backed by privilege keys in the database):
+
+| Role | Default Privileges |
+|---|---|
+| Admin | All privilege keys |
+| Parking Operator | `dashboard.view`, `entry.create`, `exit.process`, `parked.view`, `history.view` |
+| Viewer | Read-only privilege keys (`dashboard.view`, `parked.view`, `history.view`, `analytics.view`) |
+
+Authentication & Password Setup (Hybrid, Zero-Cost):
+
+- **Login:** Employees sign in using Employee ID, Email, or Phone + Password (JWT-based).
+- **Initial Password Setup / Admin Reset:** Admin-generated one-time temporary password/setup code (forces password change on first login).
+- **Self-Service Email OTP Reset (Optional):** Free SMTP via MailKit (e.g., Gmail SMTP / Brevo free tier) to send a 6-digit OTP to the employee's registered email.
+
+Suggested employee fields:
+
+- Employee name.
+- Employee ID.
+- Phone number.
+- Email address.
+- Role.
+- Account status.
+
+# 12. Proposed Technology Stack
+
+| Layer | Technology | Hosting (Free Tier) |
+|---|---|---|
+| Frontend | Angular 21 (Single Responsive App + PWA) | Cloudflare Pages / Vercel |
+| Backend | ASP.NET Core 10 Web API (LTS) | Render / Koyeb (Docker) |
+| Language | TypeScript and C# | — |
+| ORM | Entity Framework Core 10 (`Npgsql`) | — |
+| Database | PostgreSQL | Neon / Supabase |
+| Authentication | JWT + String Privilege Keys + MailKit (SMTP) | — |
+| UI Design | Penpot | — |
+| API Communication | REST APIs | — |
+| Version Control | Git | — |
+
+The frontend should be responsive and optimized for mobile usage.
+
+The backend should contain the billing logic, authorization rules, parking session management and payment record management.
+
+# 13. Proposed Database Entities
+
+| Entity | Purpose |
+|---|---|
+| Employees | Employee information |
+| Roles | User roles |
+| Permissions | Access permissions |
+| EmployeeRoles | Employee-role mapping |
+| VehicleTypes | Dynamic vehicle categories, predefined `IconKey`, active status |
+| Vehicles | Vehicle registration details |
+| ParkingSessions | Entry and exit records |
+| BillingConfigurations | Default and vehicle-specific billing rules |
+| Payments | Payment collection records |
+| Receipts | Receipt information |
+| AuditLogs | Important changes and overrides |
+
+Important database considerations:
+
+- A vehicle may have multiple parking sessions over time.
+- A vehicle should not have multiple active parking sessions simultaneously.
+- A completed parking session should retain its entry and exit information.
+- Payments should be linked to parking sessions.
+- Billing overrides should be auditable.
+- All monetary values should use decimal data types.
+- Timestamps should be stored consistently.
+
+# 14. Important Business Rules
+
+1. A parking session begins when the vehicle enters the premises.
+2. Payment is collected only at vehicle exit.
+3. Drivers do not need application accounts.
+4. Only authorized employees and owners can access the application.
+5. Every vehicle entry should generate a unique parking session/receipt number.
+6. A vehicle cannot have more than one active parking session.
+7. Parking charges should be calculated using the applicable billing configuration.
+8. Manual billing overrides should be recorded for audit purposes.
+9. A parking session should be completed only after payment is successfully recorded, unless an authorized exception is introduced.
+10. Both cash and UPI payment methods must be supported as payment records.
+11. The application must not depend on a payment gateway in the initial version.
+12. Historical parking and collection records must remain accessible.
+
+# 15. Scope and Exclusions
+
+## Included in V1
+
+- Employee and role management.
+- Vehicle registration.
+- Vehicle entry and exit.
+- Currently parked vehicle tracking.
+- Configurable parking charges.
+- Duration and amount overrides.
+- Cash and UPI payment recording.
+- Physical receipt printing.
+- Parking history.
+- Daily and historical revenue reports.
+- Mobile-first responsive interface.
+- Desktop administrative interface.
+
+## Excluded from V1
+
+- Driver/customer login.
+- Customer-facing mobile application.
+- Online payment gateway integration.
+- Automatic UPI payment verification.
+- Monthly school-bus arrangements tracked at individual vehicle level.
+- Monthly rental management for other businesses.
+- Automated vehicle number plate recognition.
+- Hardware-based access control or boom barrier integration.
+
+These exclusions can be revisited if the business requires them in future versions.
+
+# 16. Implementation Roadmap
+
+| Phase | Activities |
+|---|---|
+| 1 | Understand existing business workflow and requirements |
+| 2 | Complete mobile and desktop UI design |
+| 3 | Migrate Figma designs to Penpot |
+| 4 | Add Employee Management screens |
+| 5 | Finalize business rules and database design |
+| 6 | Implement ASP.NET Core APIs |
+| 7 | Implement Angular frontend |
+| 8 | Integrate frontend and backend |
+| 9 | Test real-world parking scenarios |
+| 10 | Deploy and validate with actual business operations |
+
+# 17. Expected Business Outcome
+
+The final application should replace the existing handwritten vehicle-entry and parking-record process with a reliable digital workflow while retaining printable physical receipts.
+
+The owner should be able to understand:
+
+- Which vehicles are currently parked.
+- Which vehicles entered and exited.
+- How much was collected on a particular day.
+- How much was collected through cash and UPI.
+- Which employee registered a transaction.
+- What charges were applied to each parking session.
+- Whether any billing overrides were performed.
+
+The most important expected improvement is **reliable digital tracking of parking operations and historical revenue collection**, without making the existing employee workflow complicated.
+
+---
+
+**Immediate Next Milestone:** Complete the Figma-to-Penpot migration, add the missing Employee Management screens, finalize the billing rules, and prepare the database ERD and API specifications based on the actual business workflow.
