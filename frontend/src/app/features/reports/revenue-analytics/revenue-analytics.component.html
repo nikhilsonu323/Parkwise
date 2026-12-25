@@ -1,0 +1,90 @@
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-ink">Revenue analytics</h1>
+      <p class="text-xs sm:text-sm text-muted mt-0.5">Track collections and payment method breakdown</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+      @if (range() === 'custom') {
+        <app-date-range-picker
+          [from]="customFrom()"
+          [to]="customTo()"
+          (rangeApply)="onCustomRangeApply($event)"
+        />
+      }
+      <div class="w-44">
+        <app-select
+          [options]="rangeOptions"
+          [value]="range()"
+          buttonClass="h-10 bg-surface"
+          (valueChange)="onRangeChange($event)"
+        />
+      </div>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="bg-surface border border-border rounded-2xl p-8 text-center text-sm text-muted">
+      Loading analytics...
+    </div>
+  } @else if (analytics(); as data) {
+    <!-- Top Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="bg-surface border border-border rounded-2xl p-6">
+        <p class="text-[11px] font-bold text-muted uppercase tracking-wider">Total collection</p>
+        <p class="text-3xl font-bold text-ink mt-1.5">₹ {{ data.totalCollection | number:'1.0-0' }}</p>
+        <p class="text-xs text-muted mt-1">{{ data.completedSessions }} completed session(s)</p>
+      </div>
+
+      <!-- Cash vs UPI Breakdown -->
+      <div class="bg-surface border border-border rounded-2xl p-6 space-y-3">
+        <p class="text-[11px] font-bold text-muted uppercase tracking-wider">Payment breakdown</p>
+
+        <div class="h-3 rounded-full bg-bg overflow-hidden flex">
+          <div class="bg-primary h-full" [style.width.%]="data.cashPercentage"></div>
+          <div class="bg-success h-full" [style.width.%]="data.upiPercentage"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs sm:text-sm pt-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+            <span class="text-muted">Cash:</span>
+            <span class="font-bold text-ink">₹{{ data.cashTotal | number:'1.0-0' }} ({{ data.cashPercentage }}%)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
+            <span class="text-muted">UPI:</span>
+            <span class="font-bold text-ink">₹{{ data.upiTotal | number:'1.0-0' }} ({{ data.upiPercentage }}%)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Revenue Trend -->
+    <section class="bg-surface border border-border rounded-2xl p-6">
+      <h2 class="text-base font-bold text-ink mb-4">Daily revenue trend</h2>
+
+      @if (data.dailyTrend.length === 0) {
+        <p class="text-sm text-muted py-8 text-center">No completed collections in this date range.</p>
+      } @else {
+        <div class="space-y-3">
+          @for (pt of data.dailyTrend; track pt.dateLabel) {
+            <div class="grid grid-cols-12 items-center gap-3 text-xs sm:text-sm">
+              <span class="col-span-3 sm:col-span-2 font-medium text-muted">{{ pt.dateLabel }}</span>
+              <div class="col-span-6 sm:col-span-7 h-6 rounded-lg bg-bg overflow-hidden">
+                <div
+                  class="h-full bg-primary rounded-lg transition-all"
+                  [style.width.%]="barWidth(pt.totalAmount)"
+                ></div>
+              </div>
+              <span class="col-span-3 text-right font-bold text-ink">
+                ₹{{ pt.totalAmount | number:'1.0-0' }}
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

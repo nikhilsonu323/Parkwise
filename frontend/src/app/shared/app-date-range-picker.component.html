@@ -1,0 +1,136 @@
+<div class="relative inline-block w-full sm:w-auto">
+  <button
+    type="button"
+    (click)="open.set(!open())"
+    class="w-full sm:w-auto h-10 px-3.5 rounded-xl bg-surface border border-border hover:border-primary/60 text-xs sm:text-sm font-medium text-ink inline-flex items-center justify-between gap-2 whitespace-nowrap cursor-pointer"
+  >
+    <lucide-icon [img]="calendarIcon" class="w-4 h-4 text-primary shrink-0" />
+    <span>{{ formattedRange() }}</span>
+  </button>
+
+  @if (open()) {
+    <div class="fixed inset-0 bg-ink/30 sm:bg-transparent z-40" (click)="open.set(false)"></div>
+    <div
+      class="fixed inset-x-4 top-1/2 -translate-y-1/2 sm:inset-x-auto sm:translate-y-0 sm:absolute sm:right-0 sm:top-full sm:mt-2 z-50 bg-surface border border-border rounded-2xl shadow-xl p-4 sm:w-[560px] max-h-[85vh] overflow-y-auto"
+    >
+      <!-- Month / Year Navigation Header -->
+      <div class="flex items-center justify-between mb-3">
+        <button
+          type="button"
+          (click)="pickerMode() === 'days' ? prevMonth() : shiftYear(-1)"
+          class="w-8 h-8 rounded-lg hover:bg-bg text-ink flex items-center justify-center cursor-pointer"
+          aria-label="Previous"
+        >
+          <lucide-icon [img]="prevIcon" class="w-4 h-4" />
+        </button>
+
+        @if (pickerMode() === 'days') {
+          <div class="flex items-center gap-4 text-xs sm:text-sm font-bold text-ink">
+            <button
+              type="button"
+              (click)="toggleMonthPicker()"
+              class="px-2.5 py-1 rounded-lg hover:bg-primary-soft hover:text-primary transition-colors cursor-pointer"
+            >
+              {{ leftMonthLabel() }} ▾
+            </button>
+            <span class="hidden sm:inline text-muted">·</span>
+            <button
+              type="button"
+              (click)="toggleMonthPicker()"
+              class="hidden sm:inline px-2.5 py-1 rounded-lg hover:bg-primary-soft hover:text-primary transition-colors cursor-pointer"
+            >
+              {{ rightMonthLabel() }} ▾
+            </button>
+          </div>
+        } @else {
+          <button
+            type="button"
+            (click)="pickerMode.set('days')"
+            class="px-3 py-1 rounded-lg bg-primary-soft text-primary text-sm font-bold cursor-pointer"
+          >
+            {{ viewYear() }} (Back to days)
+          </button>
+        }
+
+        <button
+          type="button"
+          (click)="pickerMode() === 'days' ? nextMonth() : shiftYear(1)"
+          class="w-8 h-8 rounded-lg hover:bg-bg text-ink flex items-center justify-center cursor-pointer"
+          aria-label="Next"
+        >
+          <lucide-icon [img]="nextIcon" class="w-4 h-4" />
+        </button>
+      </div>
+
+      @if (pickerMode() === 'months') {
+        <!-- Month & Year Grid -->
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 py-2">
+          @for (m of monthNames; track m; let idx = $index) {
+            <button
+              type="button"
+              (click)="selectMonth(idx)"
+              [class]="
+                idx === viewMonth().getMonth()
+                  ? 'h-10 rounded-xl bg-primary text-white text-xs font-bold cursor-pointer'
+                  : 'h-10 rounded-xl bg-bg hover:bg-primary-soft hover:text-primary text-ink text-xs font-semibold cursor-pointer'
+              "
+            >
+              {{ m }}
+            </button>
+          }
+        </div>
+      } @else {
+        <!-- Calendars Grid (1 month on mobile, 2 side-by-side on desktop) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          @for (cal of calendars(); track cal.title; let idx = $index) {
+            <div [class.hidden]="idx === 1" [class.sm:block]="idx === 1">
+              <div class="grid grid-cols-7 text-center text-[10px] font-bold text-muted uppercase mb-1">
+                @for (d of weekDays; track d) {
+                  <span class="py-1">{{ d }}</span>
+                }
+              </div>
+
+              <div class="grid grid-cols-7 gap-y-1 text-xs">
+                @for (cell of cal.cells; track $index) {
+                  @if (cell === null) {
+                    <span></span>
+                  } @else {
+                    <button
+                      type="button"
+                      (click)="pickDate(cell)"
+                      [class]="cellClass(cell)"
+                      class="h-8 w-full rounded-lg flex items-center justify-center font-medium transition-colors cursor-pointer"
+                    >
+                      {{ cell.getDate() }}
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Footer -->
+      <div class="mt-4 pt-3 border-t border-border flex items-center justify-between gap-3">
+        <span class="text-xs text-muted truncate">{{ draftSummary() }}</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            (click)="open.set(false)"
+            class="h-8 px-3 rounded-lg border border-border text-xs font-semibold text-ink hover:bg-bg cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            (click)="apply()"
+            class="h-8 px-4 rounded-lg bg-primary hover:bg-primary-dark text-white text-xs font-semibold cursor-pointer"
+          >
+            Apply
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -33,6 +33,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IBillingCalculatorService, BillingCalculatorService>();
 builder.Services.AddScoped<IParkingService, ParkingService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IReportsService, ReportsService>();
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PrivilegeAuthorizationPolicyProvider>();
 builder.Services.AddSingleton<IAuthorizationHandler, PrivilegeAuthorizationHandler>();

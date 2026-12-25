@@ -1,14 +1,15 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BillingConfig, RoundingMode } from '../../../core/models/admin.models';
 import { VehicleType } from '../../../core/models/parking.models';
 import { AdminService } from '../../../core/services/admin.service';
 import { ParkingService } from '../../../core/services/parking.service';
+import { AppSelectComponent, SelectOption } from '../../../shared/app-select.component';
 
 @Component({
   selector: 'app-billing-config',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, AppSelectComponent],
   templateUrl: './billing-config.component.html'
 })
 export class BillingConfigComponent implements OnInit {
@@ -16,8 +17,26 @@ export class BillingConfigComponent implements OnInit {
   private readonly admin = inject(AdminService);
   private readonly parking = inject(ParkingService);
 
+  readonly durationRoundingOptions: SelectOption<RoundingMode>[] = [
+    { label: 'Round up (Ceiling)', value: 1 },
+    { label: 'Round down (Floor)', value: 2 },
+    { label: 'Nearest', value: 3 },
+    { label: 'Exact (No rounding)', value: 4 }
+  ];
+
+  readonly amountRoundingOptions: SelectOption<RoundingMode>[] = [
+    { label: 'Exact', value: 4 },
+    { label: 'Round up (Ceiling)', value: 1 },
+    { label: 'Round down (Floor)', value: 2 },
+    { label: 'Nearest', value: 3 }
+  ];
+
   readonly configs = signal<BillingConfig[]>([]);
   readonly vehicleTypes = signal<VehicleType[]>([]);
+  readonly scopeOptions = computed<SelectOption<string>[]>(() => [
+    { label: 'Global default', value: '' },
+    ...this.vehicleTypes().map((vt) => ({ label: vt.name, value: vt.id }))
+  ]);
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly errorMessage = signal<string | null>(null);

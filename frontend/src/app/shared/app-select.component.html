@@ -1,0 +1,39 @@
+<div class="relative">
+  <button
+    type="button"
+    (click)="toggle()"
+    [class]="buttonClass()"
+    class="w-full rounded-xl border border-border px-3.5 text-sm text-ink flex items-center justify-between gap-2 cursor-pointer hover:border-primary/60 focus:outline-none focus:border-primary transition-colors"
+  >
+    <span class="truncate font-medium">{{ selectedLabel() }}</span>
+    <lucide-icon
+      [img]="chevronIcon"
+      class="w-4 h-4 text-muted shrink-0 transition-transform"
+      [class.rotate-180]="open()"
+    />
+  </button>
+
+  @if (open()) {
+    <div class="fixed inset-0 z-30" (click)="open.set(false)"></div>
+    <div
+      class="absolute left-0 right-0 mt-1.5 z-40 bg-surface border border-border rounded-xl shadow-lg py-1.5 max-h-60 overflow-auto min-w-[180px]"
+    >
+      @for (opt of options(); track opt.value) {
+        <button
+          type="button"
+          (click)="select(opt.value)"
+          [class]="
+            opt.value === value()
+              ? 'w-full px-3.5 py-2 text-left text-sm font-semibold text-primary bg-primary-soft/60 flex items-center justify-between gap-2 cursor-pointer'
+              : 'w-full px-3.5 py-2 text-left text-sm text-ink hover:bg-bg flex items-center justify-between gap-2 cursor-pointer'
+          "
+        >
+          <span class="truncate">{{ opt.label }}</span>
+          @if (opt.value === value()) {
+            <lucide-icon [img]="checkIcon" class="w-4 h-4 text-primary shrink-0" />
+          }
+        </button>
+      }
+    </div>
+  }
+</div>

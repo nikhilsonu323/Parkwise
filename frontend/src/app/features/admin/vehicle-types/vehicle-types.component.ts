@@ -18,9 +18,15 @@ export class VehicleTypesComponent implements OnInit {
 
   readonly iconOptions = [
     { key: 'directions_bus', label: 'Bus' },
+    { key: 'bus_front', label: 'Mini-Bus' },
     { key: 'local_shipping', label: 'Lorry' },
+    { key: 'container', label: 'Container' },
+    { key: 'two_wheeler', label: 'Bike' },
     { key: 'agriculture', label: 'Tractor' },
-    { key: 'directions_car', label: 'Other' }
+    { key: 'caravan', label: 'Trailer' },
+    { key: 'forklift', label: 'Loader' },
+    { key: 'taxi', label: 'Auto/Cab' },
+    { key: 'directions_car', label: 'Car/Other' }
   ];
 
   readonly types = signal<VehicleType[]>([]);

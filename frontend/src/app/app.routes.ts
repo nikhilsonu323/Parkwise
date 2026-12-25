@@ -71,6 +71,22 @@ export const routes: Routes = [
         canActivate: [privilegeGuard('employees.manage')],
         loadComponent: () =>
           import('./features/admin/employees/employees.component').then((m) => m.EmployeesComponent)
+      },
+      {
+        path: 'history',
+        canActivate: [privilegeGuard('history.view')],
+        loadComponent: () =>
+          import('./features/reports/parking-history/parking-history.component').then(
+            (m) => m.ParkingHistoryComponent
+          )
+      },
+      {
+        path: 'analytics',
+        canActivate: [privilegeGuard('analytics.view')],
+        loadComponent: () =>
+          import('./features/reports/revenue-analytics/revenue-analytics.component').then(
+            (m) => m.RevenueAnalyticsComponent
+          )
       }
     ]
   },

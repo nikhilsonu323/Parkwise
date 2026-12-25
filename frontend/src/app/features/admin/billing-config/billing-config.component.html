@@ -60,17 +60,12 @@
       <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="scope" class="block text-xs font-semibold text-ink mb-1.5">Applies to</label>
-            <select
-              id="scope"
-              formControlName="vehicleTypeId"
-              class="w-full h-11 rounded-xl bg-bg border border-border px-3 text-sm text-ink"
-            >
-              <option value="">Global default</option>
-              @for (vt of vehicleTypes(); track vt.id) {
-                <option [value]="vt.id">{{ vt.name }}</option>
-              }
-            </select>
+            <p class="block text-xs font-semibold text-ink mb-1.5">Applies to</p>
+            <app-select
+              [options]="scopeOptions()"
+              [value]="form.controls.vehicleTypeId.value"
+              (valueChange)="form.controls.vehicleTypeId.setValue($event)"
+            />
           </div>
 
           <div>
@@ -111,17 +106,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="durMode" class="block text-xs font-semibold text-ink mb-1.5">Duration rounding</label>
-            <select
-              id="durMode"
-              formControlName="durationRoundingMode"
-              class="w-full h-11 rounded-xl bg-bg border border-border px-3 text-sm text-ink"
-            >
-              <option [ngValue]="1">Round up (Ceiling)</option>
-              <option [ngValue]="2">Round down (Floor)</option>
-              <option [ngValue]="3">Nearest</option>
-              <option [ngValue]="4">Exact (No rounding)</option>
-            </select>
+            <p class="block text-xs font-semibold text-ink mb-1.5">Duration rounding</p>
+            <app-select
+              [options]="durationRoundingOptions"
+              [value]="form.controls.durationRoundingMode.value"
+              (valueChange)="form.controls.durationRoundingMode.setValue($event)"
+            />
           </div>
 
           <div>
@@ -137,17 +127,12 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="amtMode" class="block text-xs font-semibold text-ink mb-1.5">Amount rounding</label>
-            <select
-              id="amtMode"
-              formControlName="amountRoundingMode"
-              class="w-full h-11 rounded-xl bg-bg border border-border px-3 text-sm text-ink"
-            >
-              <option [ngValue]="4">Exact</option>
-              <option [ngValue]="1">Round up (Ceiling)</option>
-              <option [ngValue]="2">Round down (Floor)</option>
-              <option [ngValue]="3">Nearest</option>
-            </select>
+            <p class="block text-xs font-semibold text-ink mb-1.5">Amount rounding</p>
+            <app-select
+              [options]="amountRoundingOptions"
+              [value]="form.controls.amountRoundingMode.value"
+              (valueChange)="form.controls.amountRoundingMode.setValue($event)"
+            />
           </div>
 
           <div>

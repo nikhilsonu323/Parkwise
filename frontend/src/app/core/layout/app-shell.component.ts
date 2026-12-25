@@ -57,6 +57,8 @@ export class AppShellComponent {
     if (url.includes('/billing')) return 'Billing configuration';
     if (url.includes('/vehicle-types')) return 'Vehicle types';
     if (url.includes('/employees')) return 'Employees';
+    if (url.includes('/history')) return 'Parking history';
+    if (url.includes('/analytics')) return 'Reports & analytics';
     return 'Dashboard';
   });
 
@@ -73,6 +75,12 @@ export class AppShellComponent {
     }
     if (this.auth.hasPrivilege('parked.view')) {
       items.push({ label: 'Currently parked', route: '/parked', icon: ListChecks });
+    }
+    if (this.auth.hasPrivilege('history.view')) {
+      items.push({ label: 'Parking history', route: '/history', icon: ListChecks });
+    }
+    if (this.auth.hasPrivilege('analytics.view')) {
+      items.push({ label: 'Analytics', route: '/analytics', icon: BarChart3 });
     }
     if (this.auth.hasPrivilege('billing.manage')) {
       items.push({ label: 'Billing settings', route: '/billing', icon: Settings });
@@ -106,7 +114,10 @@ export class AppShellComponent {
   readonly settingsItems = computed(() => {
     const items: { label: string; hint: string; route: string | null; icon: typeof Settings }[] = [];
     if (this.auth.hasPrivilege('analytics.view')) {
-      items.push({ label: 'Revenue analytics', hint: 'Daily & monthly collections', route: null, icon: BarChart3 });
+      items.push({ label: 'Revenue analytics', hint: 'Daily & monthly collections', route: '/analytics', icon: BarChart3 });
+    }
+    if (this.auth.hasPrivilege('history.view')) {
+      items.push({ label: 'Parking history', hint: 'Completed sessions & receipts', route: '/history', icon: ListChecks });
     }
     if (this.auth.hasPrivilege('billing.manage')) {
       items.push({ label: 'Billing configuration', hint: 'Rates, intervals & rounding', route: '/billing', icon: Settings });
