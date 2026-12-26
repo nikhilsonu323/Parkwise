@@ -22,3 +22,5 @@ public record SetPasswordRequest(string? CurrentPassword, string NewPassword);
 public record ForgotPasswordOtpRequest(string Email);
 
 public record ResetPasswordWithOtpRequest(string Email, string Otp, string NewPassword);
+
+public record ResetPasswordWithPassKeyRequest(string Identifier, string PassKey, string NewPassword);

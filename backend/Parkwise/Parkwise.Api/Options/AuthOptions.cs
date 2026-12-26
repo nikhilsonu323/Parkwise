@@ -1,5 +1,11 @@
 namespace Parkwise.Api.Options;
 
+public class AuthOptions
+{
+    public const string SectionName = "Auth";
+    public string PasswordResetPassKey { get; set; } = string.Empty;
+}
+
 public class JwtOptions
 {
     public const string SectionName = "Jwt";

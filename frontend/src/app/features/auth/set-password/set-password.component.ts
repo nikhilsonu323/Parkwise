@@ -21,7 +21,6 @@ export class SetPasswordComponent {
 
   readonly isFirstTimeSetup = computed(() => this.auth.isAuthenticated() && this.auth.mustChangePassword());
   readonly loading = signal(false);
-  readonly otpSending = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly infoMessage = signal<string | null>(null);
 
@@ -30,9 +29,9 @@ export class SetPasswordComponent {
     confirmPassword: ['', Validators.required]
   });
 
-  readonly otpForm = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
-    otp: ['', [Validators.required, Validators.minLength(6)]],
+  readonly passKeyForm = this.fb.nonNullable.group({
+    identifier: ['', Validators.required],
+    passKey: ['', Validators.required],
     newPassword: ['', [Validators.required, Validators.minLength(8)]],
     confirmPassword: ['', Validators.required]
   });
@@ -63,33 +62,10 @@ export class SetPasswordComponent {
     });
   }
 
-  sendOtp(): void {
-    const email = this.otpForm.controls.email.value.trim();
-    if (!email || this.otpForm.controls.email.invalid) {
-      this.errorMessage.set('Enter a valid registered email first.');
-      return;
-    }
-
-    this.otpSending.set(true);
-    this.errorMessage.set(null);
-    this.infoMessage.set(null);
-
-    this.auth.requestEmailOtp({ email }).subscribe({
-      next: (res) => {
-        this.otpSending.set(false);
-        this.infoMessage.set(res.message);
-      },
-      error: (err) => {
-        this.otpSending.set(false);
-        this.errorMessage.set(err?.error?.message ?? 'Could not send OTP.');
-      }
-    });
-  }
-
-  submitOtpReset(): void {
-    const { email, otp, newPassword, confirmPassword } = this.otpForm.getRawValue();
-    if (this.otpForm.invalid) {
-      this.errorMessage.set('Please complete all fields.');
+  submitPassKeyReset(): void {
+    const { identifier, passKey, newPassword, confirmPassword } = this.passKeyForm.getRawValue();
+    if (this.passKeyForm.invalid) {
+      this.errorMessage.set('Please complete all fields (password must be at least 8 characters).');
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -100,7 +76,7 @@ export class SetPasswordComponent {
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    this.auth.resetPasswordWithOtp({ email, otp, newPassword }).subscribe({
+    this.auth.resetPasswordWithPassKey({ identifier, passKey, newPassword }).subscribe({
       next: (res) => {
         this.loading.set(false);
         this.infoMessage.set(res.message);
@@ -108,7 +84,7 @@ export class SetPasswordComponent {
       },
       error: (err) => {
         this.loading.set(false);
-        this.errorMessage.set(err?.error?.message ?? 'Invalid or expired OTP.');
+        this.errorMessage.set(err?.error?.message ?? 'Invalid pass key or account.');
       }
     });
   }

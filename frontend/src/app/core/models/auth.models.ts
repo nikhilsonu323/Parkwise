@@ -34,3 +34,9 @@ export interface ResetPasswordWithOtpRequest {
   otp: string;
   newPassword: string;
 }
+
+export interface ResetPasswordWithPassKeyRequest {
+  identifier: string;
+  passKey: string;
+  newPassword: string;
+}

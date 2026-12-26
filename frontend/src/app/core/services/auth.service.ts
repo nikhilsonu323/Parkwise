@@ -9,6 +9,7 @@ import {
   LoginRequest,
   LoginResponse,
   ResetPasswordWithOtpRequest,
+  ResetPasswordWithPassKeyRequest,
   SetPasswordRequest
 } from '../models/auth.models';
 
@@ -51,6 +52,10 @@ export class AuthService {
 
   resetPasswordWithOtp(request: ResetPasswordWithOtpRequest) {
     return this.http.post<{ message: string }>(`${this.baseUrl}/reset-password/otp`, request);
+  }
+
+  resetPasswordWithPassKey(request: ResetPasswordWithPassKeyRequest) {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/reset-password/passkey`, request);
   }
 
   logout(): void {

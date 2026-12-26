@@ -45,6 +45,15 @@ public class AuthController(IAuthService authService) : ControllerBase
         return Ok(new { message = "Password updated successfully. You can now sign in." });
     }
 
+    [HttpPost("reset-password/passkey")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ResetPasswordWithPassKey([FromBody] ResetPasswordWithPassKeyRequest request, CancellationToken ct)
+    {
+        var (success, error) = await authService.ResetPasswordWithPassKeyAsync(request, ct);
+        if (!success) return BadRequest(new { message = error });
+        return Ok(new { message = "Password updated successfully. You can now sign in." });
+    }
+
     [HttpGet("me")]
     [Authorize]
     public async Task<ActionResult<EmployeeProfileDto>> Me(CancellationToken ct)

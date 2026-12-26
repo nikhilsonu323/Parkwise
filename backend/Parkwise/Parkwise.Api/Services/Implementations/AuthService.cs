@@ -1,10 +1,12 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Options;
 using Parkwise.Api.Authorization;
 using Parkwise.Api.Domain.Entities;
 using Parkwise.Api.Domain.Enums;
 using Parkwise.Api.DTOs;
+using Parkwise.Api.Options;
 using Parkwise.Api.Repositories.Interfaces;
 using Parkwise.Api.Services.Interfaces;
 
@@ -13,9 +15,11 @@ namespace Parkwise.Api.Services.Implementations;
 public class AuthService(
     IEmployeeRepository employees,
     IRepository<PasswordResetToken> resetTokens,
+    IRepository<AuditLog> auditLogs,
     IUnitOfWork unitOfWork,
     IJwtTokenService jwtService,
     IEmailService emailService,
+    IOptions<AuthOptions> authOptions,
     IRequestContext requestContext) : IAuthService
 {
     private readonly PasswordHasher<Employee> _hasher = new();
@@ -132,6 +136,50 @@ public class AuthService(
         employee.MustChangePassword = false;
         employee.ModifiedBy = employee.Id;
         employees.Update(employee);
+
+        await unitOfWork.SaveChangesAsync(ct);
+        return (true, null);
+    }
+
+    public async Task<(bool Success, string? Error)> ResetPasswordWithPassKeyAsync(
+        ResetPasswordWithPassKeyRequest request, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(request.Identifier) || string.IsNullOrWhiteSpace(request.PassKey) || string.IsNullOrWhiteSpace(request.NewPassword))
+            return (false, "Employee ID/email/phone, pass key, and new password are required.");
+
+        if (request.NewPassword.Length < 8)
+            return (false, "New password must be at least 8 characters.");
+
+        var configuredKey = authOptions.Value.PasswordResetPassKey;
+        if (string.IsNullOrWhiteSpace(configuredKey))
+            return (false, "Password reset pass key is not configured on the server.");
+
+        var providedBytes = Encoding.UTF8.GetBytes(request.PassKey.Trim());
+        var expectedBytes = Encoding.UTF8.GetBytes(configuredKey);
+        if (providedBytes.Length != expectedBytes.Length ||
+            !CryptographicOperations.FixedTimeEquals(providedBytes, expectedBytes))
+        {
+            return (false, "Invalid pass key.");
+        }
+
+        var employee = await employees.GetByIdentifierWithRolesAsync(request.Identifier, ct);
+        if (employee is null || !employee.IsActive)
+            return (false, "Active employee account not found.");
+
+        employee.PasswordHash = _hasher.HashPassword(employee, request.NewPassword);
+        employee.MustChangePassword = false;
+        employee.ModifiedBy = employee.Id;
+        employees.Update(employee);
+
+        await auditLogs.AddAsync(new AuditLog
+        {
+            Id = Guid.NewGuid(),
+            EntityName = nameof(Employee),
+            EntityId = employee.Id,
+            Action = "PassKeyPasswordReset",
+            PerformedBy = employee.Id,
+            CreatedAt = DateTimeOffset.UtcNow
+        }, ct);
 
         await unitOfWork.SaveChangesAsync(ct);
         return (true, null);
