@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Parkwise.Api.Authorization;
@@ -26,10 +25,7 @@ public class RolesController(IAdminService adminService) : ControllerBase
     [RequirePrivilege(PrivilegeKeys.RolesManage)]
     public async Task<ActionResult<RoleDto>> Create([FromBody] UpsertRoleRequest request, CancellationToken ct)
     {
-        var actorId = GetCurrentEmployeeId();
-        if (actorId is null) return Unauthorized();
-
-        var (success, error, data) = await adminService.CreateRoleAsync(actorId.Value, request, ct);
+        var (success, error, data) = await adminService.CreateRoleAsync(request, ct);
         if (!success) return BadRequest(new { message = error });
         return Ok(data);
     }
@@ -38,17 +34,8 @@ public class RolesController(IAdminService adminService) : ControllerBase
     [RequirePrivilege(PrivilegeKeys.RolesManage)]
     public async Task<ActionResult<RoleDto>> Update(Guid id, [FromBody] UpsertRoleRequest request, CancellationToken ct)
     {
-        var actorId = GetCurrentEmployeeId();
-        if (actorId is null) return Unauthorized();
-
-        var (success, error, data) = await adminService.UpdateRoleAsync(id, actorId.Value, request, ct);
+        var (success, error, data) = await adminService.UpdateRoleAsync(id, request, ct);
         if (!success) return BadRequest(new { message = error });
         return Ok(data);
-    }
-
-    private Guid? GetCurrentEmployeeId()
-    {
-        var raw = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.TryParse(raw, out var id) ? id : null;
     }
 }

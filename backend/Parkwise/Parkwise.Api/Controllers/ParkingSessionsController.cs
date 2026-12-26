@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Parkwise.Api.Authorization;
@@ -22,10 +21,7 @@ public class ParkingSessionsController(IParkingService parkingService) : Control
     [RequirePrivilege(PrivilegeKeys.EntryCreate)]
     public async Task<ActionResult<ParkingSessionDto>> RegisterEntry([FromBody] CreateVehicleEntryRequest request, CancellationToken ct)
     {
-        var employeeId = GetCurrentEmployeeId();
-        if (employeeId is null) return Unauthorized();
-
-        var (success, isConflict, error, data) = await parkingService.RegisterEntryAsync(employeeId.Value, request, ct);
+        var (success, isConflict, error, data) = await parkingService.RegisterEntryAsync(request, ct);
         if (!success)
         {
             if (isConflict) return Conflict(new { message = error, activeSession = data });
@@ -59,11 +55,7 @@ public class ParkingSessionsController(IParkingService parkingService) : Control
         [FromBody] CompleteExitRequest request,
         CancellationToken ct)
     {
-        var employeeId = GetCurrentEmployeeId();
-        if (employeeId is null) return Unauthorized();
-
-        var canOverride = User.HasClaim("privilege", PrivilegeKeys.BillingOverride);
-        var (success, isConflict, error, data) = await parkingService.CompleteExitAsync(id, employeeId.Value, canOverride, request, ct);
+        var (success, isConflict, error, data) = await parkingService.CompleteExitAsync(id, request, ct);
         if (!success)
         {
             if (isConflict) return Conflict(new { message = error, session = data });
@@ -79,11 +71,5 @@ public class ParkingSessionsController(IParkingService parkingService) : Control
         var receipt = await parkingService.GetReceiptAsync(id, ct);
         if (receipt is null) return NotFound(new { message = "Receipt not found." });
         return Ok(receipt);
-    }
-
-    private Guid? GetCurrentEmployeeId()
-    {
-        var raw = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.TryParse(raw, out var id) ? id : null;
     }
 }

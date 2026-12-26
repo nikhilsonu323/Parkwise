@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
+using Parkwise.Api.Authorization;
 using Parkwise.Api.Domain.Entities;
 using Parkwise.Api.DTOs;
 using Parkwise.Api.Repositories.Interfaces;
@@ -14,13 +15,15 @@ public class AdminService(
     IRoleRepository roles,
     IEmployeeRepository employees,
     IRepository<AuditLog> auditLogs,
-    IUnitOfWork unitOfWork) : IAdminService
+    IUnitOfWork unitOfWork,
+    IRequestContext requestContext) : IAdminService
 {
     private readonly PasswordHasher<Employee> _hasher = new();
 
     public async Task<(bool Success, string? Error, VehicleTypeDto? Data)> CreateVehicleTypeAsync(
-        Guid actorId, UpsertVehicleTypeRequest request, CancellationToken ct = default)
+        UpsertVehicleTypeRequest request, CancellationToken ct = default)
     {
+        var actorId = requestContext.UserId;
         var name = request.Name.Trim();
         if (string.IsNullOrWhiteSpace(name))
             return (false, "Vehicle type name is required.", null);
@@ -47,8 +50,9 @@ public class AdminService(
     }
 
     public async Task<(bool Success, string? Error, VehicleTypeDto? Data)> UpdateVehicleTypeAsync(
-        Guid id, Guid actorId, UpsertVehicleTypeRequest request, CancellationToken ct = default)
+        Guid id, UpsertVehicleTypeRequest request, CancellationToken ct = default)
     {
+        var actorId = requestContext.UserId;
         var entity = await vehicleTypes.GetByIdAsync(id, ct);
         if (entity is null)
             return (false, "Vehicle type not found.", null);
@@ -93,8 +97,9 @@ public class AdminService(
     }
 
     public async Task<(bool Success, string? Error, BillingConfigDto? Data)> SaveBillingConfigAsync(
-        Guid actorId, UpsertBillingConfigRequest request, CancellationToken ct = default)
+        UpsertBillingConfigRequest request, CancellationToken ct = default)
     {
+        var actorId = requestContext.UserId;
         if (request.RateAmount < 0)
             return (false, "Rate amount cannot be negative.", null);
         if (request.IntervalMinutes <= 0 || request.RoundDurationToMinutes <= 0 || request.RoundAmountTo <= 0)
@@ -194,8 +199,9 @@ public class AdminService(
     }
 
     public async Task<(bool Success, string? Error, RoleDto? Data)> CreateRoleAsync(
-        Guid actorId, UpsertRoleRequest request, CancellationToken ct = default)
+        UpsertRoleRequest request, CancellationToken ct = default)
     {
+        var actorId = requestContext.UserId;
         var name = request.Name.Trim();
         if (string.IsNullOrWhiteSpace(name))
             return (false, "Role name is required.", null);
@@ -230,8 +236,9 @@ public class AdminService(
     }
 
     public async Task<(bool Success, string? Error, RoleDto? Data)> UpdateRoleAsync(
-        Guid id, Guid actorId, UpsertRoleRequest request, CancellationToken ct = default)
+        Guid id, UpsertRoleRequest request, CancellationToken ct = default)
     {
+        var actorId = requestContext.UserId;
         var role = await roles.GetByIdWithPrivilegesAsync(id, ct);
         if (role is null)
             return (false, "Role not found.", null);
@@ -277,8 +284,9 @@ public class AdminService(
     }
 
     public async Task<(bool Success, string? Error, CreateEmployeeResponse? Data)> CreateEmployeeAsync(
-        Guid actorId, CreateEmployeeRequest request, CancellationToken ct = default)
+        CreateEmployeeRequest request, CancellationToken ct = default)
     {
+        var actorId = requestContext.UserId;
         if (string.IsNullOrWhiteSpace(request.FullName) || string.IsNullOrWhiteSpace(request.Phone))
             return (false, "Full name and phone number are required.", null);
 
@@ -302,7 +310,7 @@ public class AdminService(
             FullName = request.FullName.Trim(),
             Phone = phone,
             Email = email,
-            MustChangePassword = true,
+            MustChangePassword = false, // For now setting default must change password to false
             IsActive = true,
             CreatedBy = actorId,
             CreatedAt = now
@@ -333,8 +341,9 @@ public class AdminService(
     }
 
     public async Task<(bool Success, string? Error, EmployeeListItemDto? Data)> UpdateEmployeeAsync(
-        Guid id, Guid actorId, UpdateEmployeeRequest request, CancellationToken ct = default)
+        Guid id, UpdateEmployeeRequest request, CancellationToken ct = default)
     {
+        var actorId = requestContext.UserId;
         var emp = await employees.GetByIdWithRolesAsync(id, ct);
         if (emp is null)
             return (false, "Employee not found.", null);
@@ -382,8 +391,9 @@ public class AdminService(
     }
 
     public async Task<(bool Success, string? Error, AdminResetPasswordResponse? Data)> ResetEmployeePasswordAsync(
-        Guid id, Guid actorId, CancellationToken ct = default)
+        Guid id, CancellationToken ct = default)
     {
+        var actorId = requestContext.UserId;
         var emp = await employees.GetByIdAsync(id, ct);
         if (emp is null)
             return (false, "Employee not found.", null);

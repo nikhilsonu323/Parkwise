@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
+using Parkwise.Api.Authorization;
 using Parkwise.Api.Domain.Entities;
 using Parkwise.Api.Domain.Enums;
 using Parkwise.Api.DTOs;
@@ -14,7 +15,8 @@ public class AuthService(
     IRepository<PasswordResetToken> resetTokens,
     IUnitOfWork unitOfWork,
     IJwtTokenService jwtService,
-    IEmailService emailService) : IAuthService
+    IEmailService emailService,
+    IRequestContext requestContext) : IAuthService
 {
     private readonly PasswordHasher<Employee> _hasher = new();
 
@@ -39,14 +41,13 @@ public class AuthService(
     }
 
     public async Task<(bool Success, string? Error, LoginResponse? Data)> SetPasswordAsync(
-        Guid employeeId,
         SetPasswordRequest request,
         CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(request.NewPassword) || request.NewPassword.Length < 8)
             return (false, "New password must be at least 8 characters.", null);
 
-        var employee = await employees.GetByIdWithRolesAsync(employeeId, ct);
+        var employee = await employees.GetByIdWithRolesAsync(requestContext.UserId, ct);
         if (employee is null || !employee.IsActive)
             return (false, "Employee account not found or inactive.", null);
 
@@ -136,9 +137,9 @@ public class AuthService(
         return (true, null);
     }
 
-    public async Task<EmployeeProfileDto?> GetProfileAsync(Guid employeeId, CancellationToken ct = default)
+    public async Task<EmployeeProfileDto?> GetProfileAsync(CancellationToken ct = default)
     {
-        var employee = await employees.GetByIdWithRolesAsync(employeeId, ct);
+        var employee = await employees.GetByIdWithRolesAsync(requestContext.UserId, ct);
         if (employee is null || !employee.IsActive) return null;
         return BuildProfile(employee);
     }

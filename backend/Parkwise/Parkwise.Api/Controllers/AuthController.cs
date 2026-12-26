@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Parkwise.Api.DTOs;
@@ -23,10 +22,7 @@ public class AuthController(IAuthService authService) : ControllerBase
     [Authorize]
     public async Task<ActionResult<LoginResponse>> SetPassword([FromBody] SetPasswordRequest request, CancellationToken ct)
     {
-        var userId = GetCurrentEmployeeId();
-        if (userId is null) return Unauthorized();
-
-        var (success, error, data) = await authService.SetPasswordAsync(userId.Value, request, ct);
+        var (success, error, data) = await authService.SetPasswordAsync(request, ct);
         if (!success) return BadRequest(new { message = error });
         return Ok(data);
     }
@@ -53,17 +49,8 @@ public class AuthController(IAuthService authService) : ControllerBase
     [Authorize]
     public async Task<ActionResult<EmployeeProfileDto>> Me(CancellationToken ct)
     {
-        var userId = GetCurrentEmployeeId();
-        if (userId is null) return Unauthorized();
-
-        var profile = await authService.GetProfileAsync(userId.Value, ct);
+        var profile = await authService.GetProfileAsync(ct);
         if (profile is null) return Unauthorized();
         return Ok(profile);
-    }
-
-    private Guid? GetCurrentEmployeeId()
-    {
-        var raw = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.TryParse(raw, out var id) ? id : null;
     }
 }

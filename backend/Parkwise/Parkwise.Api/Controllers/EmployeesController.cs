@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Parkwise.Api.Authorization;
@@ -30,10 +29,7 @@ public class EmployeesController(IAdminService adminService) : ControllerBase
     [RequirePrivilege(PrivilegeKeys.EmployeesManage)]
     public async Task<ActionResult<CreateEmployeeResponse>> Create([FromBody] CreateEmployeeRequest request, CancellationToken ct)
     {
-        var actorId = GetCurrentEmployeeId();
-        if (actorId is null) return Unauthorized();
-
-        var (success, error, data) = await adminService.CreateEmployeeAsync(actorId.Value, request, ct);
+        var (success, error, data) = await adminService.CreateEmployeeAsync(request, ct);
         if (!success) return BadRequest(new { message = error });
         return Ok(data);
     }
@@ -42,10 +38,7 @@ public class EmployeesController(IAdminService adminService) : ControllerBase
     [RequirePrivilege(PrivilegeKeys.EmployeesManage)]
     public async Task<ActionResult<EmployeeListItemDto>> Update(Guid id, [FromBody] UpdateEmployeeRequest request, CancellationToken ct)
     {
-        var actorId = GetCurrentEmployeeId();
-        if (actorId is null) return Unauthorized();
-
-        var (success, error, data) = await adminService.UpdateEmployeeAsync(id, actorId.Value, request, ct);
+        var (success, error, data) = await adminService.UpdateEmployeeAsync(id, request, ct);
         if (!success) return BadRequest(new { message = error });
         return Ok(data);
     }
@@ -54,17 +47,8 @@ public class EmployeesController(IAdminService adminService) : ControllerBase
     [RequirePrivilege(PrivilegeKeys.EmployeesManage)]
     public async Task<ActionResult<AdminResetPasswordResponse>> ResetPassword(Guid id, CancellationToken ct)
     {
-        var actorId = GetCurrentEmployeeId();
-        if (actorId is null) return Unauthorized();
-
-        var (success, error, data) = await adminService.ResetEmployeePasswordAsync(id, actorId.Value, ct);
+        var (success, error, data) = await adminService.ResetEmployeePasswordAsync(id, ct);
         if (!success) return BadRequest(new { message = error });
         return Ok(data);
-    }
-
-    private Guid? GetCurrentEmployeeId()
-    {
-        var raw = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.TryParse(raw, out var id) ? id : null;
     }
 }

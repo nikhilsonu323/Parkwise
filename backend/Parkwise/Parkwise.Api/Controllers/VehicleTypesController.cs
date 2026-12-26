@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Parkwise.Api.Authorization;
@@ -21,10 +20,7 @@ public class VehicleTypesController(IParkingService parkingService, IAdminServic
     [RequirePrivilege(PrivilegeKeys.VehicleTypesManage)]
     public async Task<ActionResult<VehicleTypeDto>> Create([FromBody] UpsertVehicleTypeRequest request, CancellationToken ct)
     {
-        var actorId = GetCurrentEmployeeId();
-        if (actorId is null) return Unauthorized();
-
-        var (success, error, data) = await adminService.CreateVehicleTypeAsync(actorId.Value, request, ct);
+        var (success, error, data) = await adminService.CreateVehicleTypeAsync(request, ct);
         if (!success) return BadRequest(new { message = error });
         return Ok(data);
     }
@@ -33,17 +29,8 @@ public class VehicleTypesController(IParkingService parkingService, IAdminServic
     [RequirePrivilege(PrivilegeKeys.VehicleTypesManage)]
     public async Task<ActionResult<VehicleTypeDto>> Update(Guid id, [FromBody] UpsertVehicleTypeRequest request, CancellationToken ct)
     {
-        var actorId = GetCurrentEmployeeId();
-        if (actorId is null) return Unauthorized();
-
-        var (success, error, data) = await adminService.UpdateVehicleTypeAsync(id, actorId.Value, request, ct);
+        var (success, error, data) = await adminService.UpdateVehicleTypeAsync(id, request, ct);
         if (!success) return BadRequest(new { message = error });
         return Ok(data);
-    }
-
-    private Guid? GetCurrentEmployeeId()
-    {
-        var raw = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.TryParse(raw, out var id) ? id : null;
     }
 }

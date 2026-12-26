@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Parkwise.Api.Authorization;
 using Parkwise.Api.Data;
+using Parkwise.Api.Middleware;
 using Parkwise.Api.Options;
 using Parkwise.Api.Repositories.Implementations;
 using Parkwise.Api.Repositories.Interfaces;
@@ -34,6 +35,8 @@ builder.Services.AddScoped<IBillingCalculatorService, BillingCalculatorService>(
 builder.Services.AddScoped<IParkingService, ParkingService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IReportsService, ReportsService>();
+
+builder.Services.AddScoped<IRequestContext, RequestContext>();
 
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PrivilegeAuthorizationPolicyProvider>();
 builder.Services.AddSingleton<IAuthorizationHandler, PrivilegeAuthorizationHandler>();
@@ -90,9 +93,11 @@ using (var scope = app.Services.CreateScope())
     await DbSeeder.SeedAsync(db);
 }
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseCors("Frontend");
 
 app.UseAuthentication();
+app.UseMiddleware<RequestContextMiddleware>();
 app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));

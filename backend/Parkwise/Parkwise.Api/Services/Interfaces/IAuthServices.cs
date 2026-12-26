@@ -16,8 +16,8 @@ public interface IEmailService
 public interface IAuthService
 {
     Task<(bool Success, string? Error, LoginResponse? Data)> LoginAsync(LoginRequest request, CancellationToken ct = default);
-    Task<(bool Success, string? Error, LoginResponse? Data)> SetPasswordAsync(Guid employeeId, SetPasswordRequest request, CancellationToken ct = default);
+    Task<(bool Success, string? Error, LoginResponse? Data)> SetPasswordAsync(SetPasswordRequest request, CancellationToken ct = default);
     Task<(bool Success, string Message)> RequestEmailOtpAsync(ForgotPasswordOtpRequest request, CancellationToken ct = default);
     Task<(bool Success, string? Error)> ResetPasswordWithOtpAsync(ResetPasswordWithOtpRequest request, CancellationToken ct = default);
-    Task<EmployeeProfileDto?> GetProfileAsync(Guid employeeId, CancellationToken ct = default);
+    Task<EmployeeProfileDto?> GetProfileAsync(CancellationToken ct = default);
 }

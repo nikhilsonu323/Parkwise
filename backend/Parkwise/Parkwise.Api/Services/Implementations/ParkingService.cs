@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Parkwise.Api.Authorization;
+using Parkwise.Api.Data;
 using Parkwise.Api.Domain.Entities;
 using Parkwise.Api.Domain.Enums;
 using Parkwise.Api.DTOs;
@@ -15,7 +17,8 @@ public class ParkingService(
     IRepository<Payment> payments,
     IRepository<AuditLog> auditLogs,
     IUnitOfWork unitOfWork,
-    IBillingCalculatorService billingCalculator) : IParkingService
+    IBillingCalculatorService billingCalculator,
+    IRequestContext requestContext) : IParkingService
 {
     public async Task<IReadOnlyList<VehicleTypeDto>> GetVehicleTypesAsync(bool activeOnly, CancellationToken ct = default)
     {
@@ -46,8 +49,9 @@ public class ParkingService(
     }
 
     public async Task<(bool Success, bool IsConflict, string? Error, ParkingSessionDto? Data)> RegisterEntryAsync(
-        Guid employeeId, CreateVehicleEntryRequest request, CancellationToken ct = default)
+        CreateVehicleEntryRequest request, CancellationToken ct = default)
     {
+        var employeeId = requestContext.UserId;
         var regNo = NormalizeRegistration(request.RegistrationNumber);
         if (string.IsNullOrWhiteSpace(regNo) || regNo.Length < 4)
             return (false, false, "Please enter a valid vehicle registration number.", null);
@@ -148,8 +152,10 @@ public class ParkingService(
     }
 
     public async Task<(bool Success, bool IsConflict, string? Error, ParkingSessionDto? Data)> CompleteExitAsync(
-        Guid sessionId, Guid employeeId, bool canOverride, CompleteExitRequest request, CancellationToken ct = default)
+        Guid sessionId, CompleteExitRequest request, CancellationToken ct = default)
     {
+        var employeeId = requestContext.UserId;
+        var canOverride = requestContext.HasPrivilege(PrivilegeKeys.BillingOverride);
         var session = await sessions.GetByIdWithDetailsAsync(sessionId, ct);
         if (session is null)
             return (false, false, "Parking session not found.", null);

@@ -134,11 +134,11 @@ public static class DbSeeder
                 var admin = new Employee
                 {
                     Id = Guid.NewGuid(),
-                    EmployeeCode = "EMP-001",
+                    EmployeeCode = "PK_001",
                     FullName = "Nikhil Kumar",
-                    Phone = "+919848011223",
-                    Email = "admin@parkwise.in",
-                    MustChangePassword = true,
+                    Phone = "+916301597901",
+                    Email = "nikhilsonu323@gmail.com",
+                    MustChangePassword = false,
                     IsActive = true,
                     CreatedAt = now
                 };
