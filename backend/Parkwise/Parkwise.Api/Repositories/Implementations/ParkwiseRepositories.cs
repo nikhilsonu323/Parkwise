@@ -191,9 +191,10 @@ public class ParkingSessionRepository(ParkwiseDbContext db) : Repository<Parking
 
     public async Task<string> GenerateNextReceiptNumberAsync(int year, CancellationToken ct = default)
     {
-        var prefix = $"PK-{year}-";
-        var count = await Db.ParkingSessions.CountAsync(s => s.ReceiptNumber.StartsWith(prefix), ct);
-        return $"{prefix}{count + 1:D5}";
+        var nextVal = await Db.Database
+            .SqlQueryRaw<long>("SELECT nextval('receipt_number_seq') AS \"Value\"")
+            .SingleAsync(ct);
+        return $"PK-{year}-{nextVal:D5}";
     }
 }
 

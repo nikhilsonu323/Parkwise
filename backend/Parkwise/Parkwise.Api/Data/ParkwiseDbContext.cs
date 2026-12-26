@@ -22,6 +22,7 @@ public class ParkwiseDbContext(DbContextOptions<ParkwiseDbContext> options) : Db
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasSequence<long>("receipt_number_seq").StartsAt(1).IncrementsBy(1);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ParkwiseDbContext).Assembly);
     }
 

@@ -22,6 +22,8 @@ namespace Parkwise.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("receipt_number_seq");
+
             modelBuilder.Entity("Parkwise.Api.Domain.Entities.AuditLog", b =>
                 {
                     b.Property<Guid>("Id")
@@ -284,6 +286,11 @@ namespace Parkwise.Api.Migrations
                     b.HasIndex("EnteredBy");
 
                     b.HasIndex("EntryTime");
+
+                    b.HasIndex("ExitTime")
+                        .IsDescending()
+                        .HasDatabaseName("IX_parking_sessions_Completed_ExitTime")
+                        .HasFilter("\"Status\" = 2");
 
                     b.HasIndex("ExitedBy");
 

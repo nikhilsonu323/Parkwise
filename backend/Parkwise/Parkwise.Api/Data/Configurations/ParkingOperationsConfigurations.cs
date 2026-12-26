@@ -67,6 +67,11 @@ public class ParkingSessionConfiguration : IEntityTypeConfiguration<ParkingSessi
         builder.HasIndex(s => s.Status);
         builder.HasIndex(s => s.EntryTime);
 
+        builder.HasIndex(s => s.ExitTime)
+            .HasDatabaseName("IX_parking_sessions_Completed_ExitTime")
+            .IsDescending(true)
+            .HasFilter($"\"Status\" = {(int)ParkingSessionStatus.Completed}");
+
         // Enforce at DB level: a vehicle can have at most ONE Active parking session at a time.
         builder.HasIndex(s => s.VehicleId)
             .IsUnique()
