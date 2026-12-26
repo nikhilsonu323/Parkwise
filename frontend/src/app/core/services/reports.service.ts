@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { environment } from '../../../environments/environment.development';
+import { environment } from '../../../environments/environment';
 import { ParkingHistoryResponse, RevenueAnalytics } from '../models/reports.models';
 
 @Injectable({ providedIn: 'root' })
